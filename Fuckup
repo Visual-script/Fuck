@@ -1,0 +1,108 @@
+-- Script name: ScriptIsReady (paste this as a LocalScript into StarterPlayerScripts or StarterGui)
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local ContentProvider = game:GetService("ContentProvider")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+
+-- Safety: if run on server, stop
+if not player then return end
+
+-- UI creation
+local playerGui = player:WaitForChild("PlayerGui")
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "ScriptIsReady"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+local bg = Instance.new("Frame")
+bg.Name = "Background"
+bg.Size = UDim2.new(1,0,1,0)
+bg.Position = UDim2.new(0,0,0,0)
+bg.BackgroundColor3 = Color3.fromRGB(10,10,10) -- black theme
+bg.BorderSizePixel = 0
+bg.Parent = screenGui
+
+local container = Instance.new("Frame")
+container.Name = "Container"
+container.Size = UDim2.new(0.5,0,0.22,0)
+container.AnchorPoint = Vector2.new(0.5,0.5)
+container.Position = UDim2.new(0.5,0,0.5,0)
+container.BackgroundTransparency = 0.15
+container.BackgroundColor3 = Color3.fromRGB(20,20,20)
+container.BorderSizePixel = 0
+container.Parent = bg
+container.ClipsDescendants = true
+container.AnchorPoint = Vector2.new(0.5,0.5)
+
+local title = Instance.new("TextLabel")
+title.Name = "Title"
+title.Parent = container
+title.Size = UDim2.new(1, -24, 0.35, 0)
+title.Position = UDim2.new(0,12,0,8)
+title.BackgroundTransparency = 1
+title.Text = "ScriptIsReady"
+title.TextColor3 = Color3.fromRGB(255,255,255)
+title.TextScaled = true
+title.Font = Enum.Font.GothamBold
+title.TextTransparency = 0
+
+local subtitle = Instance.new("TextLabel")
+subtitle.Name = "Subtitle"
+subtitle.Parent = container
+subtitle.Size = UDim2.new(1, -24, 0.2, 0)
+subtitle.Position = UDim2.new(0,12,0.35,0)
+subtitle.BackgroundTransparency = 1
+subtitle.Text = "Loading..."
+subtitle.TextColor3 = Color3.fromRGB(200,200,200)
+subtitle.TextScaled = true
+subtitle.Font = Enum.Font.Gotham
+subtitle.TextTransparency = 0
+
+-- progress bar background
+local progressBg = Instance.new("Frame")
+progressBg.Name = "ProgressBG"
+progressBg.Parent = container
+progressBg.Size = UDim2.new(1, -32, 0.18, 0)
+progressBg.Position = UDim2.new(0,16,0.6,0)
+progressBg.BackgroundColor3 = Color3.fromRGB(30,30,30)
+progressBg.BorderSizePixel = 0
+progressBg.AnchorPoint = Vector2.new(0,0)
+
+local progressBar = Instance.new("Frame")
+progressBar.Name = "ProgressBar"
+progressBar.Parent = progressBg
+progressBar.Size = UDim2.new(0,0,1,0) -- start at 0%
+progressBar.Position = UDim2.new(0,0,0,0)
+progressBar.BackgroundColor3 = Color3.fromRGB(80,80,80)
+progressBar.BorderSizePixel = 0
+progressBar.ClipsDescendants = true
+
+local pctLabel = Instance.new("TextLabel")
+pctLabel.Name = "Percent"
+pctLabel.Parent = container
+pctLabel.Size = UDim2.new(1, -24, 0.15, 0)
+pctLabel.Position = UDim2.new(0,12,0.8,0)
+pctLabel.BackgroundTransparency = 1
+pctLabel.Text = "0%"
+pctLabel.TextColor3 = Color3.fromRGB(200,200,200)
+pctLabel.TextScaled = true
+pctLabel.Font = Enum.Font.GothamMedium
+
+-- subtle spinner (decorative)
+local spinner = Instance.new("ImageLabel")
+spinner.Name = "Spinner"
+spinner.Parent = container
+spinner.Size = UDim2.new(0,28,0,28)
+spinner.Position = UDim2.new(1, -40, 0, 8)
+spinner.BackgroundTransparency = 1
+spinner.Image = "rbxassetid://3926307971" -- built-in gear-ish circle (fallback)
+spinner.Rotation = 0
+spinner.ImageTransparency = 0.2
+
+-- simple rotate animation for spinner
+local spinning = true
+spawn(function()
+	while spinning and RunService.Heartbeat:Wait() do
+		spinner.Rotation =
